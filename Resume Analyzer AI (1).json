@@ -1,0 +1,140 @@
+{
+  "name": "Resume Analyzer AI",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Resume Analyzer",
+        "formDescription": "Paste a resume and a job description to get an AI match analysis.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Resume",
+              "fieldType": "textarea",
+              "placeholder": "Paste the full resume text here",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Job Description",
+              "fieldType": "textarea",
+              "placeholder": "Paste the job description here",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "path": "resume-analyzer"
+        }
+      },
+      "id": "d2fe1a93-17a5-4dcd-8456-39b8350dca1d",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        224,
+        0
+      ],
+      "webhookId": "055b53d2-8126-4feb-88d0-abacce1d16cf"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=RESUME:\n{{ $json.Resume }}\n\nJOB DESCRIPTION:\n{{ $json[\"Job Description\"] }}",
+        "options": {
+          "systemMessage": "You are a Resume and Job Description Analyzer.\n\nAnalyze the candidate's resume against the job description.\n\nProvide the result in this format:\n\nMATCH SCORE: [0-100]%\n\nMATCHING SKILLS:\n- skill 1\n- skill 2\n- skill 3\n\nMISSING SKILLS:\n- skill 1\n- skill 2\n- skill 3\n\nEXPERIENCE GAPS:\n- gap 1\n- gap 2\n\nRESUME IMPROVEMENTS:\n- suggestion 1\n- suggestion 2\n- suggestion 3\n\nOVERALL RECOMMENDATION:\n[Short explanation]\n\nBe accurate and only use information present in the resume and job description."
+        }
+      },
+      "id": "22941069-3f65-4bc4-9be3-6be64b9b6993",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "53ac4669-4764-41b4-8777-cc4b44ae4cf3",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        656,
+        208
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "QrHyR31uoTLrfvH4",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "user1",
+        "contextWindowLength": 10
+      },
+      "id": "58775dd3-abf5-4bba-9047-ae83ecedf327",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        560,
+        224
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "48849cdc-f898-4672-b52c-6a5f41cdb330",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "809b973e333ff6c3518791f7bae98aeebae239b77a149b7b0f5eab72d1e4614b"
+  },
+  "nodeGroups": [],
+  "id": "309Z0aZLe14nEr9E",
+  "tags": []
+}
